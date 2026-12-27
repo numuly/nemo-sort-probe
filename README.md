@@ -5,12 +5,12 @@ Throwaway instrumentation patch for Nemo 6.8.7 (`4aea587`) sort-pipeline investi
 ## What it counts
 
 - `cmp`: `nemo_file_compare_for_sort_internal()` entries
-- `fav_get` / `pin_get`: `nemo_file_get_is_favorite()` / `nemo_file_get_pinning()` calls (global)
+- `fav_get` / `pin_get`: `nemo_file_get_is_favorite()` / `nemo_file_get_pinning()` calls at `nemo_file_compare_for_sort_internal()` call sites (sort-comparator only)
 - `is_dir`: `nemo_file_is_directory()` calls inside sort_internal directory-first check
-- `display_name_cmp`: `compare_by_display_name()` calls
-- `collation_peek` / `collation_strcmp`: display-name collation key peeks / strcmp calls
+- `display_name_cmp`: `compare_by_display_name()` calls (sort/list-sort paths)
+- `collation_peek` / `collation_strcmp`: display-name collation key peeks / strcmp calls inside `compare_by_display_name()`
 
-Counters are dumped every 500000 comparisons via `g_warning("[sort-probe] ...")`.
+Counters are dumped every 500000 comparisons via `g_printerr("[sort-probe] ...")` (counting probe only; do not use this build for timing/perf).
 
 ## Apply
 

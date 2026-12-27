@@ -1,5 +1,5 @@
 diff --git a/libnemo-private/nemo-file.c b/libnemo-private/nemo-file.c
-index 6a788a4..c71ceb5 100644
+index 6a788a4..5a4194a 100644
 --- a/libnemo-private/nemo-file.c
 +++ b/libnemo-private/nemo-file.c
 @@ -54,6 +54,34 @@
@@ -20,13 +20,13 @@ index 6a788a4..c71ceb5 100644
 +nemo_sort_probe_maybe_dump (void)
 +{
 +    if (nemo_sort_probe_cmp > 0 && (nemo_sort_probe_cmp % 500000) == 0) {
-+        g_warning ("[sort-probe] cmp=%" G_GUINT64_FORMAT
++        g_printerr ("[sort-probe] cmp=%" G_GUINT64_FORMAT
 +                   " fav_get=%" G_GUINT64_FORMAT
 +                   " pin_get=%" G_GUINT64_FORMAT
 +                   " is_dir=%" G_GUINT64_FORMAT
 +                   " display_name_cmp=%" G_GUINT64_FORMAT
 +                   " collation_peek=%" G_GUINT64_FORMAT
-+                   " collation_strcmp=%" G_GUINT64_FORMAT,
++                   " collation_strcmp=%" G_GUINT64_FORMAT "\n",
 +                   nemo_sort_probe_cmp, nemo_sort_probe_favorite_get,
 +                   nemo_sort_probe_pinning_get, nemo_sort_probe_is_directory,
 +                   nemo_sort_probe_display_name_cmp, nemo_sort_probe_collation_peek,
@@ -54,7 +54,7 @@ index 6a788a4..c71ceb5 100644
  		compare = g_strcmp0 (key_1, key_2);
  	}
  
-@@ -3354,6 +3385,8 @@ nemo_file_compare_for_sort_internal (NemoFile *file_1,
+@@ -3354,12 +3385,16 @@ nemo_file_compare_for_sort_internal (NemoFile *file_1,
  	gboolean is_directory_1, is_directory_2;
      gboolean pinned_1, pinned_2;
      gboolean favorite_1, favorite_2;
@@ -63,7 +63,15 @@ index 6a788a4..c71ceb5 100644
  
      favorite_1 = nemo_file_get_is_favorite (file_1);
      favorite_2 = nemo_file_get_is_favorite (file_2);
-@@ -3382,6 +3415,7 @@ nemo_file_compare_for_sort_internal (NemoFile *file_1,
++    nemo_sort_probe_favorite_get += 2;
+ 
+     pinned_1 = nemo_file_get_pinning (file_1);
+     pinned_2 = nemo_file_get_pinning (file_2);
++    nemo_sort_probe_pinning_get += 2;
+     
+     if (favorites_first) {
+         if (favorite_1 && !favorite_2) {
+@@ -3382,6 +3417,7 @@ nemo_file_compare_for_sort_internal (NemoFile *file_1,
  	if (directories_first) {
  		is_directory_1 = nemo_file_is_directory (file_1);
  		is_directory_2 = nemo_file_is_directory (file_2);
@@ -71,19 +79,3 @@ index 6a788a4..c71ceb5 100644
  
  		if (is_directory_1 && !is_directory_2) {
  			return -1;
-@@ -4909,6 +4943,7 @@ nemo_file_get_control_icon_name (NemoFile *file)
- gboolean
- nemo_file_get_pinning (NemoFile *file)
- {
-+	nemo_sort_probe_pinning_get++;
-     g_return_val_if_fail (NEMO_IS_FILE (file), FALSE);
- 
-     if (file->details->pinning == FILE_META_STATE_INIT) {
-@@ -4930,6 +4965,7 @@ nemo_file_set_pinning (NemoFile *file,
- gboolean
- nemo_file_get_is_favorite (NemoFile *file)
- {
-+	nemo_sort_probe_favorite_get++;
-     g_return_val_if_fail (NEMO_IS_FILE (file), FALSE);
- 
-     if (file->details->favorite == FILE_META_STATE_INIT) {
