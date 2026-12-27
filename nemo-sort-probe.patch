@@ -1,0 +1,89 @@
+diff --git a/libnemo-private/nemo-file.c b/libnemo-private/nemo-file.c
+index 6a788a4..c71ceb5 100644
+--- a/libnemo-private/nemo-file.c
++++ b/libnemo-private/nemo-file.c
+@@ -54,6 +54,34 @@
+ #include <eel/eel-gtk-extensions.h>
+ #include <eel/eel-vfs-extensions.h>
+ #include <eel/eel-string.h>
++
++/* --- SORT PROBE (throwaway) --- */
++static guint64 nemo_sort_probe_cmp = 0;
++static guint64 nemo_sort_probe_favorite_get = 0;
++static guint64 nemo_sort_probe_pinning_get = 0;
++static guint64 nemo_sort_probe_is_directory = 0;
++static guint64 nemo_sort_probe_display_name_cmp = 0;
++static guint64 nemo_sort_probe_collation_peek = 0;
++static guint64 nemo_sort_probe_collation_strcmp = 0;
++
++static void
++nemo_sort_probe_maybe_dump (void)
++{
++    if (nemo_sort_probe_cmp > 0 && (nemo_sort_probe_cmp % 500000) == 0) {
++        g_warning ("[sort-probe] cmp=%" G_GUINT64_FORMAT
++                   " fav_get=%" G_GUINT64_FORMAT
++                   " pin_get=%" G_GUINT64_FORMAT
++                   " is_dir=%" G_GUINT64_FORMAT
++                   " display_name_cmp=%" G_GUINT64_FORMAT
++                   " collation_peek=%" G_GUINT64_FORMAT
++                   " collation_strcmp=%" G_GUINT64_FORMAT,
++                   nemo_sort_probe_cmp, nemo_sort_probe_favorite_get,
++                   nemo_sort_probe_pinning_get, nemo_sort_probe_is_directory,
++                   nemo_sort_probe_display_name_cmp, nemo_sort_probe_collation_peek,
++                   nemo_sort_probe_collation_strcmp);
++    }
++}
++
+ #include <grp.h>
+ #include <gtk/gtk.h>
+ #include <glib/gi18n.h>
+@@ -3092,6 +3120,7 @@ compare_by_display_name (NemoFile *file_1, NemoFile *file_2)
+ 	const char *key_1, *key_2;
+ 	gboolean sort_last_1, sort_last_2;
+ 	int compare=0;
++	nemo_sort_probe_display_name_cmp++;
+ 
+ 	name_1 = nemo_file_peek_display_name (file_1);
+ 	name_2 = nemo_file_peek_display_name (file_2);
+@@ -3111,6 +3140,8 @@ compare_by_display_name (NemoFile *file_1, NemoFile *file_2)
+     } else {
+ 		key_1 = nemo_file_peek_display_name_collation_key (file_1);
+ 		key_2 = nemo_file_peek_display_name_collation_key (file_2);
++		nemo_sort_probe_collation_peek += 2;
++		nemo_sort_probe_collation_strcmp++;
+ 		compare = g_strcmp0 (key_1, key_2);
+ 	}
+ 
+@@ -3354,6 +3385,8 @@ nemo_file_compare_for_sort_internal (NemoFile *file_1,
+ 	gboolean is_directory_1, is_directory_2;
+     gboolean pinned_1, pinned_2;
+     gboolean favorite_1, favorite_2;
++	nemo_sort_probe_cmp++;
++	nemo_sort_probe_maybe_dump ();
+ 
+     favorite_1 = nemo_file_get_is_favorite (file_1);
+     favorite_2 = nemo_file_get_is_favorite (file_2);
+@@ -3382,6 +3415,7 @@ nemo_file_compare_for_sort_internal (NemoFile *file_1,
+ 	if (directories_first) {
+ 		is_directory_1 = nemo_file_is_directory (file_1);
+ 		is_directory_2 = nemo_file_is_directory (file_2);
++		nemo_sort_probe_is_directory += 2;
+ 
+ 		if (is_directory_1 && !is_directory_2) {
+ 			return -1;
+@@ -4909,6 +4943,7 @@ nemo_file_get_control_icon_name (NemoFile *file)
+ gboolean
+ nemo_file_get_pinning (NemoFile *file)
+ {
++	nemo_sort_probe_pinning_get++;
+     g_return_val_if_fail (NEMO_IS_FILE (file), FALSE);
+ 
+     if (file->details->pinning == FILE_META_STATE_INIT) {
+@@ -4930,6 +4965,7 @@ nemo_file_set_pinning (NemoFile *file,
+ gboolean
+ nemo_file_get_is_favorite (NemoFile *file)
+ {
++	nemo_sort_probe_favorite_get++;
+     g_return_val_if_fail (NEMO_IS_FILE (file), FALSE);
+ 
+     if (file->details->favorite == FILE_META_STATE_INIT) {
