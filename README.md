@@ -7,6 +7,8 @@ Technical record for Nemo performance investigation/validation work around PR #3
 - **Phase 1/2 (sort path investigation):** `nemo-sort-probe.patch` + [`RESULTS.md`](RESULTS.md) — throwaway counters for sort comparator/getter calls, plus uninstrumented perf conclusion (no Phase 2 sort-getter patch).
 - **Phase 3 (a11y path optimization/verification):** [`A11Y-RESULTS.md`](A11Y-RESULTS.md) — reviewer-reported AT-SPI O(n) hotspots, patch verification, 3-run A/B medians, perf confirmation, correctness smoke, PR outcome.
 
+> Related: [numuly/nemo-perf-icon-index-fix](https://github.com/numuly/nemo-perf-icon-index-fix) is the separate evidence/package repo for the PR #3939 batch-only `g_list_index` fix (patch + perf/AT-SPI artifacts). This repo is the investigation log; it also records Phase 3 verification of the reviewer's follow-up index-cache patch (a different patch layered on top of the PR).
+
 ## Sort probe (Phase 1/2)
 
 Throwaway instrumentation patch for Nemo 6.8.7 (`4aea587`) sort-pipeline investigation.
