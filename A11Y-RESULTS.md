@@ -6,7 +6,7 @@ Follow-up to the sort-path investigation (see `RESULTS.md`). This phase document
 
 - Upstream PR: <https://github.com/linuxmint/nemo/pull/3939> (`numuly/nemo:perf/icon-index-o1` -> `linuxmint/nemo`)
 - PR head at time of test: `80e2291e266a54783530dbd5a3140de8093180ff` ("icon-container: avoid O(n^2) g_list_index during bulk icon add")
-- Reviewer: @Skoulikas944 (comment <https://github.com/linuxmint/nemo/pull/3939#issuecomment-3702730118>)
+- Reviewer: @Skoulikas944 (comment <https://github.com/linuxmint/nemo/pull/3939#issuecomment-8261892525>)
 - Reviewer finding: with 20,000 files and an accessibility client connected, refresh remained ~16-20s CPU on master and with the PR. Two remaining O(n) list scans in the a11y path:
   - `nemo_icon_canvas_item_accessible_ref_state_set()` (~53% in reviewer profile): scans full icon list to detect "single selected icon", even for unselected icons.
   - `nemo_icon_canvas_item_accessible_get_index_in_parent()` (~29%): scans full list for icon position.
@@ -14,8 +14,8 @@ Follow-up to the sort-path investigation (see `RESULTS.md`). This phase document
 
 ## Patch
 
-- Patch source: reviewer comment diff (saved during test as `/tmp/opencode/reviewer-a11y-index.patch`, 281 lines).
-- Apply check: `git apply --check ../reviewer-a11y-index.patch` on clean `80e2291` => exit 0.
+- Patch source: reviewer-provided diff in the PR comment (see link above); applied locally for verification.
+- Apply check: extracted patch applied to a clean checkout of `80e2291` with `git apply --check` => exit 0.
 - Files changed by patch: `libnemo-private/nemo-icon-canvas-item.c`, `libnemo-private/nemo-icon-container.c`, `libnemo-private/nemo-icon-private.h`, `libnemo-private/nemo-icon.h`, `src/nemo-icon-view-container.c`, `src/nemo-icon-view-grid-container.c`.
 - Prepared local commit (not guessed email, no Co-authored-by): `dd7b940` "icon-container: cache icon indexes for a11y lookups" (credits @Skoulikas944 in body), pushed to PR branch as `80e2291..dd7b940`.
 
