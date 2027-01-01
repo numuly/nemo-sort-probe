@@ -36,3 +36,7 @@ meson setup build && meson compile -C build
 ## Note
 
 Display-name collation key is already cached on `NemoFile` (`display_name_collation_key`, updated on name change). The probe measures peek/strcmp/getter overhead during sort, not key generation.
+
+## License
+
+GPL-2.0 (see `LICENSE`). This repository contains documentation/results and a throwaway patch targeting Nemo (GPL-2.0).
