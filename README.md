@@ -1,5 +1,14 @@
 # nemo-sort-probe
 
+Technical record for Nemo performance investigation/validation work around PR #3939.
+
+## Index
+
+- **Phase 1/2 (sort path investigation):** `nemo-sort-probe.patch` + [`RESULTS.md`](RESULTS.md) — throwaway counters for sort comparator/getter calls, plus uninstrumented perf conclusion (no Phase 2 sort-getter patch).
+- **Phase 3 (a11y path optimization/verification):** [`A11Y-RESULTS.md`](A11Y-RESULTS.md) — reviewer-reported AT-SPI O(n) hotspots, patch verification, 3-run A/B medians, perf confirmation, correctness smoke, PR outcome.
+
+## Sort probe (Phase 1/2)
+
 Throwaway instrumentation patch for Nemo 6.8.7 (`4aea587`) sort-pipeline investigation.
 
 ## What it counts
